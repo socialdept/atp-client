@@ -65,7 +65,7 @@ trait HasHttp
             $request = $this->buildAuthenticatedRequest($session, $url, $method);
 
             $response = match ($method) {
-                'GET' => $request->get($url, $this->encodeQueryParams($params)),
+                'GET' => $request->get($url, $this->buildQueryString($params)),
                 // A procedure without input must get no body at all: the PDS
                 // refuses even an empty JSON one.
                 'POST' => $body === null && $params === [] ? $request->send('POST', $url) : $request->post($url, $body ?? $params),
@@ -127,6 +127,25 @@ trait HasHttp
             fn ($value) => is_bool($value) ? ($value ? 'true' : 'false') : $value,
             $params,
         );
+    }
+
+    /**
+     * Build the query string for an XRPC GET. An array parameter repeats its key once per value (`others=a&others=b`),
+     * as XRPC expects, where PHP would send `others[0]=a`, which the server ignores.
+     *
+     * @param  array<string, mixed>  $params
+     */
+    protected function buildQueryString(array $params): string
+    {
+        $pairs = [];
+
+        foreach ($this->encodeQueryParams($params) as $key => $value) {
+            foreach (is_array($value) ? $value : [$value] as $item) {
+                $pairs[] = rawurlencode((string) $key).'='.rawurlencode(is_bool($item) ? ($item ? 'true' : 'false') : (string) $item);
+            }
+        }
+
+        return implode('&', $pairs);
     }
 
     /**

@@ -2,6 +2,11 @@
 
 All notable changes to `AtpClient` will be documented in this file.
 
+## Version 0.3.17
+
+### Fixed
+- Array query parameters repeat their key once per value (`others=a&others=b`), as XRPC expects. They were sent as `others[0]=a`, which servers ignore, so calls such as `bsky->graph->getRelationships()` and `bsky->actor->getProfiles()` returned nothing.
+
 ## Version 0.3.16
 
 ### Added

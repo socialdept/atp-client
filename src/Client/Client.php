@@ -128,7 +128,7 @@ class Client
         $params = array_filter($params ?? [], fn ($v) => ! is_null($v));
 
         $response = match ($method) {
-            'GET' => Http::get($url, $this->encodeQueryParams($params)),
+            'GET' => Http::get($url, $this->buildQueryString($params)),
             'POST' => $body === null && $params === [] ? Http::send('POST', $url) : Http::post($url, $body ?? $params),
             'DELETE' => Http::delete($url, $this->encodeQueryParams($params)),
             default => throw new \InvalidArgumentException("Unsupported method: {$method}"),
